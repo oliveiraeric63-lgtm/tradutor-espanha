@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tradutor — Línguas da Espanha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;1,9..144,300&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --red: #8B0000;
+    --red-light: #fff3f3;
+    --red-mid: #c0392b;
+    --gold: #c9a84c;
+    --bg: #faf9f7;
+    --surface: #ffffff;
+    --border: rgba(0,0,0,0.09);
+    --border-strong: rgba(0,0,0,0.16);
+    --text: #1a1a1a;
+    --text-muted: #666;
+    --text-faint: #999;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  html { font-size: 16px; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--red);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-brand {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    color: #fff;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+  }
+  .nav-brand span { color: var(--gold); }
+  .nav-tag {
+    font-size: 11px;
+    color: rgba(255,255,255,0.55);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  /* HERO */
+  .hero {
+    background: var(--red);
+    padding: 2.5rem 2rem 3rem;
+    text-align: center;
+  }
+  .hero h1 {
+    font-family: 'Fraunces', serif;
+    font-size: clamp(28px, 5vw, 44px);
+    color: #fff;
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+    line-height: 1.15;
+  }
+  .hero h1 em { font-style: italic; color: var(--gold); }
+  .hero p {
+    font-size: 14px;
+    color: rgba(255,255,255,0.6);
+    max-width: 480px;
+    margin: 0 auto;
+  }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  /* LANG SELECTOR */
+  .section-title {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 12px;
+  }
+
+  .lang-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  @media (max-width: 560px) { .lang-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .lang-card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: border-color 0.15s, transform 0.1s;
+    position: relative;
+    user-select: none;
+  }
+  .lang-card:hover { border-color: var(--red); transform: translateY(-1px); }
+  .lang-card.active {
+    border-color: var(--red);
+    background: var(--red-light);
+  }
+  .lang-card .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--red);
+    position: absolute;
+    top: 12px; right: 12px;
+    display: none;
+  }
+  .lang-card.active .dot { display: block; }
+  .lang-flag { font-size: 20px; margin-bottom: 6px; line-height: 1; }
+  .lang-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .lang-region { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+  .lang-speakers {
+    font-size: 10px;
+    color: var(--text-faint);
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .lang-card.active .lang-name { color: var(--red); }
+
+  /* STATUS BAR */
+  .status-bar {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+  .status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+    flex-shrink: 0;
+  }
+
+  /* MODE TABS */
+  .mode-row {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+  }
+  .mode-btn {
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .mode-btn:hover { border-color: var(--red); color: var(--red); }
+  .mode-btn.active { background: var(--red); color: #fff; border-color: var(--red); }
+
+  /* DIR ROW */
+  .dir-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .dir-label { font-size: 12px; color: var(--text-faint); }
+  .dir-btn {
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .dir-btn.active {
+    background: #e8f0fe;
+    color: #185FA5;
+    border-color: #b3c9f5;
+  }
+
+  /* EXAMPLES */
+  .examples-wrap { margin-bottom: 14px; }
+  .examples-label { font-size: 12px; color: var(--text-faint); margin-bottom: 7px; }
+  .examples-row { display: flex; gap: 7px; flex-wrap: wrap; }
+  .ex-chip {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    cursor: pointer;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.12s;
+  }
+  .ex-chip:hover { border-color: var(--red); color: var(--red); }
+
+  /* IO PANELS */
+  .io-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 580px) { .io-grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    transition: border-color 0.15s;
+  }
+  .panel:focus-within { border-color: var(--red); }
+  .panel label {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    display: block;
+    margin-bottom: 10px;
+  }
+  .panel textarea {
+    width: 100%;
+    min-height: 120px;
+    border: none;
+    background: transparent;
+    font-size: 15px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    resize: vertical;
+    outline: none;
+    line-height: 1.6;
+  }
+  .panel textarea::placeholder { color: var(--text-faint); }
+  .panel textarea[readonly] { color: var(--text-muted); cursor: default; }
+
+  /* BUTTON */
+  .translate-btn {
+    width: 100%;
+    padding: 14px;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius);
+    font-size: 15px;
+    font-weight: 500;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+    letter-spacing: 0.01em;
+  }
+  .translate-btn:hover { opacity: 0.88; }
+  .translate-btn:active { transform: scale(0.99); }
+  .translate-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* LOADER */
+  .loader {
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 14px;
+    padding: 24px;
+    display: none;
+  }
+  .loader-dots::after {
+    content: '';
+    animation: dots 1.2s steps(3, end) infinite;
+  }
+  @keyframes dots {
+    0%   { content: ''; }
+    33%  { content: '.'; }
+    66%  { content: '..'; }
+    100% { content: '...'; }
+  }
+
+  /* ERROR */
+  .error-box {
+    background: #fff3f3;
+    border: 1px solid #f5c6c6;
+    color: #8B0000;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    margin-top: 10px;
+    display: none;
+  }
+
+  /* API KEY NOTICE */
+  .api-notice {
+    background: #fffbea;
+    border: 1px solid #f0d070;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #7a5c00;
+    margin-top: 10px;
+    line-height: 1.6;
+    display: none;
+  }
+  .api-notice a { color: var(--red); }
+
+  /* RESULT */
+  .result-area {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-top: 14px;
+    display: none;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+
+  .result-section { margin-bottom: 16px; }
+  .result-section:last-child { margin-bottom: 0; }
+  .result-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--text-faint);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 6px;
+  }
+  .result-main {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    color: var(--text);
+    line-height: 1.4;
+    font-weight: 300;
+  }
+  .result-alt {
+    font-size: 14px;
+    color: var(--text-muted);
+    line-height: 1.7;
+  }
+  .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+  .badge-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .badge {
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: #f5f5f5;
+    border: 1px solid var(--border-strong);
+    color: var(--text-muted);
+  }
+  .badge.informal { background: #fff3e0; color: #8B4500; border-color: #f5c88a; }
+  .badge.formal { background: #e8f0fe; color: #185FA5; border-color: #b3c9f5; }
+  .badge.coloquial { background: #f3e5f5; color: #533089; border-color: #CEC2F0; }
+
+  /* API KEY CONFIG */
+  .config-section {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 1.5rem;
+  }
+  .config-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 4px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .config-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    line-height: 1.6;
+  }
+  .config-desc a { color: var(--red); text-decoration: none; }
+  .config-desc a:hover { text-decoration: underline; }
+  .key-row { display: flex; gap: 8px; }
+  .key-input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  .key-input:focus { border-color: var(--red); }
+  .key-btn {
+    padding: 10px 18px;
+    background: var(--red);
+    color: #fff;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .key-btn:hover { opacity: 0.88; }
+  .key-status {
+    font-size: 12px;
+    margin-top: 8px;
+    color: var(--text-muted);
+    min-height: 18px;
+  }
+  .key-status.ok { color: #2d7a2d; }
+  .key-status.err { color: var(--red); }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 12px;
+    color: var(--text-faint);
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">Línguas da <span>Espanha</span></div>
+  <div class="nav-tag">Tradutor nativo</div>
+</nav>
+
+<div class="hero">
+  <h1>Tradução com <em>contexto real</em></h1>
+  <p>Castelhano, Catalão, Valenciano, Galego, Basco e Aranes — como os nativos falam de verdade</p>
+</div>
+
+<div class="container">
+
+  <!-- API KEY CONFIG -->
+  <div class="config-section" id="config-section">
+    <div class="config-title">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10.5 1a4.5 4.5 0 0 1 1.48 8.74L14 12.5l-1.5 1.5-1.5-1.5-1 1-1-1-1 1L7 13l2.26-2.26A4.5 4.5 0 0 1 10.5 1zM10.5 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z" fill="currentColor"/></svg>
+      Chave de API (Anthropic)
+    </div>
+    <div class="config-desc">
+      Necessária para fazer as traduções. Obtenha gratuitamente em
+      <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>.
+      A chave é salva apenas no seu navegador (localStorage) e nunca enviada a terceiros.
+    </div>
+    <div class="key-row">
+      <input type="password" class="key-input" id="api-key-input" placeholder="sk-ant-api03-..." />
+      <button class="key-btn" onclick="saveKey()">Salvar</button>
+    </div>
+    <div class="key-status" id="key-status"></div>
+  </div>
+
+  <!-- LANG SELECTOR -->
+  <div class="section-title">Selecione a língua de destino</div>
+  <div class="lang-grid" id="lang-grid"></div>
+
+  <div class="status-bar">
+    <div class="status-dot"></div>
+    <span id="lang-status-text">Castelhano selecionado — língua oficial de toda a Espanha</span>
+  </div>
+
+  <!-- MODE TABS -->
+  <div class="mode-row" id="mode-row">
+    <button class="mode-btn active" onclick="setMode('traducao', this)">Tradução</button>
+    <button class="mode-btn" onclick="setMode('expressoes', this)">Expressões nativas</button>
+    <button class="mode-btn" onclick="setMode('vocabulario', this)">Vocabulário</button>
+    <button class="mode-btn" onclick="setMode('contexto', this)">Contexto cultural</button>
+  </div>
+
+  <!-- DIRECTION -->
+  <div class="dir-row" id="dir-row">
+    <span class="dir-label">Direção:</span>
+    <button class="dir-btn active" id="dir-pt" onclick="setDir('pt-target')">🇧🇷 PT → <span id="dir-target-label">ES</span></button>
+    <button class="dir-btn" id="dir-tg" onclick="setDir('target-pt')"><span id="dir-source-label">ES</span> → 🇧🇷 PT</button>
+  </div>
+
+  <!-- EXAMPLES -->
+  <div class="examples-wrap">
+    <div class="examples-label">Exemplos rápidos:</div>
+    <div class="examples-row" id="examples-row"></div>
+  </div>
+
+  <!-- IO -->
+  <div class="io-grid">
+    <div class="panel">
+      <label id="input-label">Português (Brasil)</label>
+      <textarea id="input-text" placeholder="Digite o texto aqui..."></textarea>
+    </div>
+    <div class="panel">
+      <label id="output-label">Castelhano</label>
+      <textarea id="output-text" placeholder="Tradução aparecerá aqui..." readonly></textarea>
+    </div>
+  </div>
+
+  <button class="translate-btn" id="btn-translate" onclick="translate()">Traduzir e analisar</button>
+
+  <div class="loader" id="loader"><span class="loader-dots" id="loader-text">Consultando</span></div>
+  <div class="error-box" id="error-box"></div>
+  <div class="api-notice" id="api-notice">
+    ⚠️ Chave de API não configurada. Insira sua chave acima para usar o tradutor.
+    Obtenha uma em <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>.
+  </div>
+
+  <!-- RESULT -->
+  <div class="result-area" id="result-area">
+    <div class="result-section" id="sec-main">
+      <div class="result-label">Tradução principal</div>
+      <div class="result-main" id="res-main"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="result-section" id="sec-alt" style="display:none">
+      <div class="result-label">Alternativas / como um nativo diria</div>
+      <div class="result-alt" id="res-alt"></div>
+    </div>
+    <div class="result-section" id="sec-register" style="display:none">
+      <div class="result-label">Registro e uso</div>
+      <div id="res-badges" class="badge-row"></div>
+      <div class="result-alt" id="res-register"></div>
+    </div>
+    <div class="divider" id="div-notes" style="display:none"></div>
+    <div class="result-section" id="sec-notes" style="display:none">
+      <div class="result-label">Notas culturais / linguísticas</div>
+      <div class="result-alt" id="res-notes"></div>
+    </div>
+    <div class="divider" id="div-examples" style="display:none"></div>
+    <div class="result-section" id="sec-examples" style="display:none">
+      <div class="result-label">Exemplos em contexto</div>
+      <div class="result-alt" id="res-examples"></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  Tradutor de Línguas da Espanha · Powered by Claude (Anthropic) · Uso pessoal
+</footer>
+
+<script>
+const LANGS = [
+  { id:'castelhano', flag:'🇪🇸', name:'Castelhano', region:'Toda a Espanha', speakers:'~47M falantes nativos', code:'ES', status:'Castelhano selecionado — língua oficial de toda a Espanha', systemDesc:'espanhol castelhano peninsular (da Espanha). Use vocabulário e expressões típicas da Espanha: vosotros, móvil, ordenador, tío/tía, guay, molar, venga, hostia, etc. Evite latinismos ou termos do espanhol latino-americano.' },
+  { id:'catalan', flag:'🟡🔴', name:'Catalão', region:'Catalunha, Baleares', speakers:'~9M falantes', code:'CA', status:'Catalão — língua co-oficial na Catalunha e Baleares', systemDesc:'catalão (català) falado na Catalunha, Espanha. É uma língua românica distinta do espanhol, com influências do occitano e francês. Inclua notas sobre diferenças com o castelhano e com o valenciano quando relevante.' },
+  { id:'valenciano', flag:'🟡🔴', name:'Valenciano', region:'Comunidade Valenciana', speakers:'~2.5M falantes', code:'VAL', status:'Valenciano — língua co-oficial na Comunidade Valenciana, variante do Catalão', systemDesc:'valenciano (valencià), a variedade do catalão falada na Comunidade Valenciana, Espanha. Tem características próprias que o distinguem do catalão de Barcelona. Destaque essas diferenças quando relevante.' },
+  { id:'galego', flag:'🔵⚪', name:'Galego', region:'Galícia', speakers:'~2.4M falantes', code:'GL', status:'Galego — língua co-oficial na Galícia, parente próxima do português', systemDesc:'galego (galego) falado na Galícia, Espanha. É uma língua romance muito próxima do português, pois ambos descendem do galego-português medieval. Destaque as similaridades com o português brasileiro e as diferenças com o castelhano.' },
+  { id:'euskera', flag:'🟢⬜🔴', name:'Basco / Euskera', region:'País Basco, Navarra', speakers:'~750K falantes', code:'EU', status:'Euskera — língua única, pré-indo-europeia, sem parentesco com nenhum outro idioma', systemDesc:'euskera (basco/vasco), a língua do País Basco na Espanha. É uma língua isolada — sem relação com nenhuma outra língua conhecida, pré-indo-europeia. Explique a estrutura e curiosidades linguísticas de forma didática para um brasileiro.' },
+  { id:'aranés', flag:'🟢⬛🟡', name:'Aranes', region:"Val d'Aran (Catalunha)", speakers:'~3–4K falantes', code:'OC', status:"Aranes — língua co-oficial no Val d'Aran, variedade do Occitano, a mais minoritária da Espanha", systemDesc:"aranês (aranés), a variedade do occitano falada no Val d'Aran, nos Pirineus. É a língua com menor número de falantes com status oficial na Espanha. Explique sua relação com o occitano, o catalão e o francês." }
+];
+
+const EXAMPLES = {
+  castelhano:{ 'pt-target':['Que saudade!','Que chato!','Me dá uma força','Estou sem dinheiro','Tá bom assim'], 'target-pt':['¡Ostras!','Venga, vamos','Me mola mucho','Estoy flipando','Tío, qué fuerte'] },
+  catalan:{ 'pt-target':['Obrigado','Como você está?','Bom dia','Eu não entendo'], 'target-pt':['Molt bé','Gràcies','Ara no puc','T\'estimo'] },
+  valenciano:{ 'pt-target':['Bom dia','Como vai?','Até logo','Muito obrigado'], 'target-pt':['Bon dia','Com estàs?','Moltes gràcies','Fins aviat'] },
+  galego:{ 'pt-target':['Bom dia','Obrigado','Como você está?','Até logo'], 'target-pt':['Bo día','Grazas','Como estás?','Ata logo'] },
+  euskera:{ 'pt-target':['Olá','Obrigado','Como vai?','Bom dia'], 'target-pt':['Kaixo','Eskerrik asko','Zer moduz?','Egun on'] },
+  'aranés':{ 'pt-target':['Bom dia','Obrigado','Como vai?','Até logo'], 'target-pt':['Bon dia','Mercès','Com vas?','Adiu'] }
+};
+
+const MODES = { traducao:'Traduzir e analisar', expressoes:'Explicar expressão', vocabulario:'Explicar vocabulário', contexto:'Explicar contexto' };
+
+let currentLang = LANGS[0];
+let currentMode = 'traducao';
+let currentDir = 'pt-target';
+let apiKey = localStorage.getItem('tradutor_api_key') || '';
+
+function saveKey() {
+  const val = document.getElementById('api-key-input').value.trim();
+  if (!val.startsWith('sk-ant-')) {
+    setKeyStatus('Chave inválida. Deve começar com sk-ant-', 'err');
+    return;
+  }
+  apiKey = val;
+  localStorage.setItem('tradutor_api_key', val);
+  setKeyStatus('✓ Chave salva com sucesso', 'ok');
+  document.getElementById('api-key-input').value = '••••••••••••••••';
+}
+
+function setKeyStatus(msg, cls) {
+  const el = document.getElementById('key-status');
+  el.textContent = msg;
+  el.className = 'key-status ' + (cls || '');
+}
+
+function buildLangGrid() {
+  const grid = document.getElementById('lang-grid');
+  grid.innerHTML = LANGS.map(l => `
+    <div class="lang-card ${l.id === currentLang.id ? 'active' : ''}" onclick="selectLang('${l.id}')">
+      <div class="dot"></div>
+      <div class="lang-flag">${l.flag}</div>
+      <div class="lang-name">${l.name}</div>
+      <div class="lang-region">${l.region}</div>
+      <div class="lang-speakers">${l.speakers}</div>
+    </div>`).join('');
+}
+
+function selectLang(id) {
+  currentLang = LANGS.find(l => l.id === id);
+  buildLangGrid();
+  document.getElementById('lang-status-text').textContent = currentLang.status;
+  updateDirLabels();
+  updateExamples();
+  clearResults();
+  document.getElementById('input-text').value = '';
+  document.getElementById('output-text').value = '';
+}
+
+function setMode(mode, btn) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('dir-row').style.display = mode === 'contexto' ? 'none' : 'flex';
+  document.getElementById('btn-translate').textContent = MODES[mode];
+  updateExamples();
+  clearResults();
+}
+
+function setDir(dir) {
+  currentDir = dir;
+  document.getElementById('dir-pt').classList.toggle('active', dir === 'pt-target');
+  document.getElementById('dir-tg').classList.toggle('active', dir === 'target-pt');
+  updateDirLabels();
+  updateExamples();
+  clearResults();
+  document.getElementById('input-text').value = '';
+  document.getElementById('output-text').value = '';
+}
+
+function updateDirLabels() {
+  const code = currentLang.code;
+  document.getElementById('dir-target-label').textContent = code;
+  document.getElementById('dir-source-label').textContent = code;
+  document.getElementById('input-label').textContent = currentDir === 'pt-target' ? 'Português (Brasil)' : currentLang.name;
+  document.getElementById('output-label').textContent = currentDir === 'pt-target' ? currentLang.name : 'Português (Brasil)';
+  document.getElementById('input-text').placeholder = currentDir === 'pt-target' ? 'Digite em português...' : `Escreva em ${currentLang.name}...`;
+}
+
+function updateExamples() {
+  const set = (EXAMPLES[currentLang.id] || {})[currentDir] || [];
+  document.getElementById('examples-row').innerHTML = set.map(e =>
+    `<span class="ex-chip" onclick="useExample('${e.replace(/'/g,"\\'")}'">${e}</span>`
+  ).join('');
+}
+
+function useExample(text) {
+  document.getElementById('input-text').value = text;
+  clearResults();
+}
+
+function clearResults() {
+  document.getElementById('result-area').style.display = 'none';
+  document.getElementById('output-text').value = '';
+  document.getElementById('error-box').style.display = 'none';
+  document.getElementById('api-notice').style.display = 'none';
+}
+
+function buildSystemPrompt() {
+  const lang = currentLang.systemDesc;
+  const dir = currentDir === 'pt-target'
+    ? `Traduza do Português (Brasil) para o ${lang}.`
+    : `Traduza do ${currentLang.name} para o Português (Brasil).`;
+
+  const modeInstr = {
+    traducao: `${dir} Seja fiel ao uso real e nativo — não faça traduções literais. Explique registro, alternativas e contexto cultural.`,
+    expressoes: `O usuário fornecerá uma expressão. ${dir} Explique o equivalente nativo real, origem e exemplos.`,
+    vocabulario: `O usuário fornecerá uma palavra ou termo. ${dir} Explique uso real, registro, diferenças com outros dialetos.`,
+    contexto: `O usuário vai perguntar sobre um aspecto cultural ou linguístico do ${currentLang.name}. Explique de forma clara e didática para um brasileiro.`
+  };
+
+  return `Você é um especialista em ${lang} com foco em uso nativo e cotidiano.
+${modeInstr[currentMode]}
+
+Responda APENAS em JSON com este formato exato (sem markdown):
+{
+  "traducao_principal": "tradução ou resposta principal",
+  "alternativas": ["alternativa 1", "alternativa 2"],
+  "registro": "formal | informal | coloquial | neutro",
+  "registro_nota": "nota curta sobre registro e contexto",
+  "notas_culturais": "notas culturais e diferenças com o português (máx 4 frases)",
+  "exemplos": "1 a 3 frases de exemplo em contexto real"
+}`;
+}
+
+async function translate() {
+  const input = document.getElementById('input-text').value.trim();
+  if (!input) return;
+
+  if (!apiKey) {
+    document.getElementById('api-notice').style.display = 'block';
+    return;
+  }
+
+  const btn = document.getElementById('btn-translate');
+  const loader = document.getElementById('loader');
+  const errorBox = document.getElementById('error-box');
+  const resultArea = document.getElementById('result-area');
+
+  document.getElementById('loader-text').textContent = `Consultando o ${currentLang.name}`;
+  btn.disabled = true;
+  loader.style.display = 'block';
+  errorBox.style.display = 'none';
+  resultArea.style.display = 'none';
+  document.getElementById('api-notice').style.display = 'none';
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 1000,
+        system: buildSystemPrompt(),
+        messages: [{ role: 'user', content: `Texto: "${input}"` }]
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error?.message || `Erro ${res.status}`);
+    }
+
+    const data = await res.json();
+    const text = (data.content || []).map(c => c.text || '').join('');
+    const clean = text.replace(/```json|```/g, '').trim();
+    const parsed = JSON.parse(clean);
+
+    document.getElementById('output-text').value = parsed.traducao_principal || '';
+    document.getElementById('res-main').textContent = parsed.traducao_principal || '';
+
+    const secAlt = document.getElementById('sec-alt');
+    if (parsed.alternativas?.length > 0) {
+      document.getElementById('res-alt').innerHTML = parsed.alternativas.map((a, i) => `${i+1}. ${a}`).join('<br>');
+      secAlt.style.display = 'block';
+    } else { secAlt.style.display = 'none'; }
+
+    const secReg = document.getElementById('sec-register');
+    if (parsed.registro) {
+      const badgeMap = { formal:'formal', informal:'informal', coloquial:'coloquial', neutro:'' };
+      document.getElementById('res-badges').innerHTML = `<span class="badge ${badgeMap[parsed.registro] || ''}">${parsed.registro}</span>`;
+      document.getElementById('res-register').textContent = parsed.registro_nota || '';
+      secReg.style.display = 'block';
+    } else { secReg.style.display = 'none'; }
+
+    const secNotes = document.getElementById('sec-notes');
+    if (parsed.notas_culturais) {
+      document.getElementById('res-notes').textContent = parsed.notas_culturais;
+      secNotes.style.display = 'block';
+      document.getElementById('div-notes').style.display = 'block';
+    } else { secNotes.style.display = 'none'; document.getElementById('div-notes').style.display = 'none'; }
+
+    const secEx = document.getElementById('sec-examples');
+    if (parsed.exemplos) {
+      document.getElementById('res-examples').textContent = parsed.exemplos;
+      secEx.style.display = 'block';
+      document.getElementById('div-examples').style.display = 'block';
+    } else { secEx.style.display = 'none'; document.getElementById('div-examples').style.display = 'none'; }
+
+    resultArea.style.display = 'block';
+    resultArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  } catch (e) {
+    errorBox.textContent = `Erro: ${e.message}. Verifique sua chave de API.`;
+    errorBox.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    loader.style.display = 'none';
+  }
+}
+
+document.getElementById('input-text').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) translate();
+});
+
+// Init
+if (apiKey) {
+  setKeyStatus('✓ Chave carregada', 'ok');
+  document.getElementById('api-key-input').placeholder = '••••••• (chave salva)';
+}
+buildLangGrid();
+updateDirLabels();
+updateExamples();
+</script>
+</body>
+</html>
